@@ -44,7 +44,7 @@ namespace Assets.TValle.Tools.Runtime.Characters.Scenes
         /// <returns></returns>
         ICharactersSceneInteractions GetTakingPlaceInteractionsNotNull(SceneCharacter from, SceneCharacter to);
 
-
+        ICharactersSceneInteractions GetTakingPlaceInteractions(Guid from, Guid to);
         /// <summary>
         /// Get the MAIN interactions between two characters so far. Taking Place Interactions will be ignored
         /// <para>MAIN means interactions that were not produced as a result of any other interaction, that is, by direct actions of the player</para>

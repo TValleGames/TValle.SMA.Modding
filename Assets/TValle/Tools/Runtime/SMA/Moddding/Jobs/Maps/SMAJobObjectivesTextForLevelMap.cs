@@ -23,5 +23,8 @@ namespace Assets.TValle.Tools.Runtime.SMA.Moddding.Jobs.Maps
             [Tooltip("How this Objective will be shown in the game in the UI. set 'name' field for Ex: 'Take a Phooto of her glutes', set 'desciption' field for Ex: 'press NUM 3 to show the camera and take a photo of her lower back' ")]
             public List<InGameObjectiveText> inGameDescription;
         }
+
+
+      
     }
 }

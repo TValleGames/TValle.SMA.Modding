@@ -14,5 +14,7 @@ namespace Assets.TValle.Tools.Runtime
         ch,
         tw,
         ru,
+        pt,
+            ko,
     }
 }

@@ -24,7 +24,7 @@ namespace Assets.TValle.Tools.Runtime.Characters.BuffAndDebuff
         favorability,
         [Label("Satisfaction Progress", Language.en)]
         pleasure,
-        [Label("Drive Development", Language.en)]
+        [Label("Desire & Initiative Growth", Language.en)]
         desires,
         [Label("Anger Management Evolution", Language.en)]
         rage,

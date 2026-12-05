@@ -162,7 +162,16 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
         /// <returns> yield break to move on</returns>
         IEnumerator UnLoad();
 
-      
+        bool showModelingExpGainProgress { get; }
+        bool showModelingExpGainProgressOnlyIfGameObjectivesIsShowing { get; }
+        float maxModelingExpGainPerSession { get; }
+        string modelingPracticeGotoID { get; }
+        bool alwaysDoModelingPractice { get; }
+        /// <summary>
+        /// true to load the current modeling contract of the model... photos, poses, lingerie, erotic
+        /// <para>so she will acept all interactions under her modelign contract</para>
+        /// </summary>
+        bool requiresModelingContract { get; }
     }
 
 
@@ -270,6 +279,7 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
         /// </summary>
         void UpdateCharacterMemory(SceneCharacter character);
 
+        bool TrySaveFemaleCharacterApparenceToMemory(SceneCharacter femaleCharacter);
 
 
 
@@ -288,7 +298,7 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
         /// <param name="id">empty to load random male character</param>
         /// <param name="feetPosition"></param>
         /// <param name="bodyForwardDirection"></param>
-        IEnumerator LoadMaleCharacter(Guid id, Vector3 feetPosition, Vector3 bodyForwardDirection, Action<SceneCharacter> result, Action<SceneCharacter> beforeAwake);
+        IEnumerator LoadMaleCharacter(Guid id, Vector3 feetPosition, Vector3 bodyForwardDirection, Action<SceneCharacter> result, Action<SceneCharacter> beforeAwake, IMaleRandomGeneratorOverrider overriderIfGenerated = null);
 
         /// <summary>
         /// load a character from memory, The game only supports a single character.
@@ -334,12 +344,33 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
         /// </summary>
         /// <param name="levels">how many lvl this character will increase, Generally this value is less than one, since several sessions are needed to go up a level</param>
         float AddExpToMainNonPlayerInCurrentJob(float levels);
-        float AddModelingExpToMainNonPlayer(float levels);
-
+        /// <summary>
+        /// returns total Exp
+        /// </summary>
+        float AddModelingExpToMainNonPlayer(float levels, out float totalEnMemoria);
+        /// <summary>
+        /// returns total Exp
+        /// </summary>
+        float AddModelingExpToMainPlayer(float levels);
+        /// <summary>
+        /// returns total Exp
+        /// </summary>
+        float AddModelingExpToHeroPlayer(float levels);
+        /// <summary>
+        /// returns total Exp
+        /// </summary>
         float AddFatigueToCurrentJob(float percentage);
-        float AddFatigueToMainNonPlayer(float percentage); 
+        /// <summary>
+        /// returns total Exp
+        /// </summary>
+        float AddFatigueToMainNonPlayer(float percentage);
+        /// <summary>
+        /// returns total Exp
+        /// </summary>
         float AddFatigueToMainNonPlayerInJob(float percentage);
-
+        /// <summary>
+        /// returns total payment
+        /// </summary>
         float PayMoneyToManager(float paymnentAmountModifier, float paymnentAmountAddBonus);
 
         float GetExpToMainPlayerInCurrentJob();
@@ -361,7 +392,11 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
         IEnumerator SetOutfitAndWait(Guid characterID, ITValleOutfit outfit);
 
 
-        public void DropAllProps(Guid characterID);
+        void DropAllProps(Guid characterID);
+
+
+        float CalculeModelingExp(float maxSessionExpGain, (Guid from, Guid to)? charactersOverrider = null);
+
     }
     public interface ISMAJobsOutfits
     {
@@ -373,7 +408,7 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
 
         ClothingItemMap.Type GetFirstOrDefaultClothingPiecesCoveringTypeOfMainNonPlayer(SensitiveBodyPart bodyPart);
     }
-           
+
     public interface ISMAJobsObjectives
     {
 
@@ -551,7 +586,11 @@ namespace Assets.TValle.Tools.Runtime.SMA.Jobs
         /// Shows the default UI for new buffs and debuffs generated in this scene, it yields when the player accepts
         /// </summary>
         /// <returns> yield break to move on</returns>        
-        IEnumerator ShowDefaultEndSessionPanel(bool aborted, float income, float activityExpGain, float activityExpTotal, float modelFatigueGain, float modelFatigueTotal,
+        IEnumerator ShowDefaultEndSessionPanel(bool aborted, float income,
+            float activityExpGain, float activityExpTotal,
+            float modelingExpGain, float modelingExpTotal,
+            float managerExpGain, float managerExpTotal,
+            float modelFatigueGain, float modelFatigueTotal,
             SceneCharacterFromToBuffAndDebuff BuffAndDebuffOnFrom, SceneCharacterFromToBuffAndDebuff BuffAndDebuffOnTo);
 
 

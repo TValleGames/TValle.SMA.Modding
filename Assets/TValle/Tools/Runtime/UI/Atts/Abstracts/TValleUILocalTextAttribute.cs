@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Assets.TValle.Tools.Runtime.UI.Globals;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +27,7 @@ namespace Assets.TValle.Tools.Runtime.UI
         public Language localizationID { get; set; } = Language.en;
         public string text { get; set; }
 
-        static Dictionary<ValueTuple<Type, Type, int>, Dictionary</*Local*/Language, /*text*/(string, string)>> m_localizedStrings = new Dictionary<ValueTuple<Type, Type, int>, Dictionary<Language, (string, string)>>();
+        static Dictionary<ValueTuple<Type, Type, int>, Dictionary</*Local*/Language, string>> m_localizedStrings = new Dictionary<ValueTuple<Type, Type, int>, Dictionary<Language, string>>();
 
 
         public static string Localizado<Tenum, TLocal>(Tenum valor, Language localizacion)
@@ -35,48 +36,48 @@ namespace Assets.TValle.Tools.Runtime.UI
         {
             var enumType = typeof(Tenum);
             var atributeType = typeof(TLocal);
-            InitLocalStrings(enumType, valor, out Dictionary<Language, (string, string)> dicc, atributeType);
-            return GetLocalizado(enumType, valor, dicc, localizacion, false);
+            InitLocalStrings(enumType, valor, out Dictionary<Language, string> dicc, atributeType);
+            return UITextLocalizator.instance.GetLocalizedText(GetLocalizado(enumType, valor, dicc, localizacion));
         }
         public static string Localizado<Tenum>(Tenum valor, Language localizacion)
             where Tenum : Enum, IConvertible
         {
             var enumType = typeof(Tenum);
-            InitLocalStrings(enumType, valor, out Dictionary<Language, (string, string)> dicc);
-            return GetLocalizado(enumType, valor, dicc, localizacion, false);
+            InitLocalStrings(enumType, valor, out Dictionary<Language, string> dicc);
+            return UITextLocalizator.instance.GetLocalizedText(GetLocalizado(enumType, valor, dicc, localizacion));
         }
         public static string Localizado(Type enumType, object enumValue, Language localizacion)
         {
-            InitLocalStrings(enumType, enumValue, out Dictionary<Language, (string, string)> dicc);
-            return GetLocalizado(enumType, enumValue, dicc, localizacion, false);
+            InitLocalStrings(enumType, enumValue, out Dictionary<Language, string> dicc);
+            return UITextLocalizator.instance.GetLocalizedText(GetLocalizado(enumType, enumValue, dicc, localizacion));
         }
         public static string Localizado(Type enumType, Type localType, object enumValue, Language localizacion)
         {
-            InitLocalStrings(enumType, enumValue, out Dictionary<Language, (string, string)> dicc, localType);
-            return GetLocalizado(enumType, enumValue, dicc, localizacion, false);
+            InitLocalStrings(enumType, enumValue, out Dictionary<Language, string> dicc, localType);
+            return UITextLocalizator.instance.GetLocalizedText(GetLocalizado(enumType, enumValue, dicc, localizacion));
         }
         public static string LocalizadoFirstCharToUpper<Tenum>(Tenum valor, Language localizacion)
          where Tenum : Enum, IConvertible
         {
             var enumType = typeof(Tenum);
-            InitLocalStrings(enumType, valor, out Dictionary<Language, (string, string)> dicc);
-            return GetLocalizado(enumType, valor, dicc, localizacion, true);
+            InitLocalStrings(enumType, valor, out Dictionary<Language, string> dicc);
+            return FirstCharToUpper(UITextLocalizator.instance.GetLocalizedText(GetLocalizado(enumType, valor, dicc, localizacion)));
         }
 
 
 
 
-        static string GetLocalizado(Type enumType, object enumValue, Dictionary<Language, (string, string)> dicc, Language localizacion, bool upperFirst)
+        static string GetLocalizado(Type enumType, object enumValue, Dictionary<Language, string> dicc, Language localizacion)
         {
-            (string, string) localizado;
+            string localizado;
             if(dicc.TryGetValue(localizacion, out localizado))
-                return upperFirst ? localizado.Item1 : localizado.Item2;
+                return localizado;
             else if(dicc.TryGetValue(Language.en, out localizado))
-                return upperFirst ? localizado.Item1 : localizado.Item2;
+                return localizado;
             else
                 return Enum.GetName(enumType, enumValue);
         }
-        static void InitLocalStrings(Type enumType, object enumValue, out Dictionary<Language, (string, string)> dicc, Type localType = null)
+        static void InitLocalStrings(Type enumType, object enumValue, out Dictionary<Language, string> dicc, Type localType = null)
         {
             var enumValor = Convert.ToInt32(enumValue);
             if(localType == null)
@@ -85,12 +86,12 @@ namespace Assets.TValle.Tools.Runtime.UI
 
             if(!m_localizedStrings.TryGetValue(key1, out dicc))
             {
-                dicc = new Dictionary<Language, (string, string)>();
+                dicc = new Dictionary<Language, string>();
                 m_localizedStrings.Add(key1, dicc);
                 InitLocal(enumType, localType, enumValue, dicc);
             }
         }
-        static void InitLocal(Type enumType, Type localType, object enumValue, Dictionary<Language, (string, string)> dicc)
+        static void InitLocal(Type enumType, Type localType, object enumValue, Dictionary<Language, string> dicc)
         {
             var enumName = Enum.GetName(enumType, enumValue);
             var atts = enumType.GetField(enumName).GetCustomAttributes(false).OfType<TValleUILocalTextAttribute>().ToArray();
@@ -102,25 +103,32 @@ namespace Assets.TValle.Tools.Runtime.UI
                 {
                     if(dicc.ContainsKey(item.localizationID))
                         continue;
-                    dicc.Add(item.localizationID, (item.text, FirstCharToUpper(item.text)));
+                    dicc.Add(item.localizationID, item.text);
                 }
             }
             else
             {
-                dicc.Add(Language.en, (enumName, FirstCharToUpper(enumName)));
+                dicc.Add(Language.en, enumName);
             }
         }
+        private static readonly Dictionary<string, string> firstCharToUpperCache = new();
+
         public static string FirstCharToUpper(string input)
         {
-            switch(input)
+            if(input == null)
+                throw new ArgumentNullException(nameof(input));
+            if(input == "")
+                throw new ArgumentException($"{nameof(input)} cannot be empty", nameof(input));
+
+            if(firstCharToUpperCache.TryGetValue(input, out string cachedString))
             {
-                case null:
-                    throw new ArgumentNullException(nameof(input));
-                case "":
-                    throw new ArgumentException($"{nameof(input)} cannot be empty", nameof(input));
-                default:
-                    return input[0].ToString().ToUpper() + input.Substring(1);
+                return cachedString;
             }
+
+            string result = input[0].ToString().ToUpper() + input.Substring(1);
+            firstCharToUpperCache[input] = result;
+
+            return result;
         }
 
     }
@@ -129,4 +137,12 @@ namespace Assets.TValle.Tools.Runtime.UI
     public class TValleDoLocalizeEnumAttribute : Attribute
     {
     }
+    public static class LocalizatorEXT_
+    {
+        public static string GetLocalizedText(this string text)
+        {
+            return UITextLocalizator.instance.GetLocalizedText(text);
+        }
+    }
 }
+

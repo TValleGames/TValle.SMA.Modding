@@ -37,13 +37,13 @@ namespace Assets.TValle.Tools.Runtime.Characters.BuffAndDebuff
                 TValleUILocalTextAttribute.LocalizadoFirstCharToUpper(interationReceivedType, language) + " " +
                 TValleUILocalTextAttribute.LocalizadoFirstCharToUpper(toPart, language) + " " +
                 TValleUILocalTextAttribute.LocalizadoFirstCharToUpper(modifier, language) + " " +
-                //operation.GetOperationSymbol(UIValue) + UIValue.ToString("0.00");
+                  //operation.GetOperationSymbol(UIValue) + UIValue.ToString("0.00");
                   operation.GetOperationSymbolAndValue(UIValue);
             return r;
         }
         public string RichPrintStandAlone(Func<string, string> characterNameGetter, Language language)
         {
-            return "Favorability Req. " + RichPrint(characterNameGetter, value, language);
+            return "Favorability Req.".GetLocalizedText() + " " + RichPrint(characterNameGetter, value, language);
         }
 
         public bool infinite => endHour < 0;

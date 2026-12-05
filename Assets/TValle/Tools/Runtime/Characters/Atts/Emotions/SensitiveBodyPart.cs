@@ -211,7 +211,7 @@ namespace Assets.TValle.Tools.Runtime.Characters.Atts.Emotions
                     return false;
             }
         }
-
+       
         public static bool TryInverse(this SensitiveBodyPart parte, out TriggeringBodyPart triggeringBodyPart)
         {
             triggeringBodyPart=TriggeringBodyPart.None;
